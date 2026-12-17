@@ -91,6 +91,7 @@ body {
     cursor: pointer;
     transition: 0.2s ease;
     white-space: nowrap;
+    text-decoration: none;
 }
 
 .menu-item:hover {
@@ -635,9 +636,98 @@ body {
     stroke-width: 1.5;
 }
 
-.hero-icons svg:nth-child(1) { top: 35px; left: 50px; transform: rotate(-15deg); }
-.hero-icons svg:nth-child(2) { top: 45%; left: 14%; transform: rotate(10deg); }
-.hero-icons svg:nth-child(3) { bottom: 30px; left: 60px; transform: rotate(-8deg); }
-.hero-icons svg:nth-child(4) { top: 35px; right: 60px; transform: rotate(12deg); }
-.hero-icons svg:nth-child(5) { top: 45%; right: 14%; transform: rotate(-10deg); }
-.hero-icons svg:nth-child(6) { bottom: 30px; right: 50px; transform: rotate(15deg); }
+.hero-icons svg:nth-child(1) { top: 35px; 
+    left: 50px; 
+    transform: rotate(-15deg); 
+}
+
+.hero-icons svg:nth-child(2) { top: 45%; 
+    left: 14%; 
+    transform: rotate(10deg); 
+}
+
+.hero-icons svg:nth-child(3) { bottom: 30px; 
+    left: 60px; 
+    transform: rotate(-8deg); 
+}
+
+.hero-icons svg:nth-child(4) { top: 35px; 
+    right: 60px; 
+    transform: rotate(12deg); 
+}
+
+.hero-icons svg:nth-child(5) { top: 45%; 
+    right: 14%; 
+    transform: rotate(-10deg); 
+}
+
+.hero-icons svg:nth-child(6) { bottom: 30px; 
+    right: 50px; 
+    transform: rotate(15deg); 
+}
+
+/* LOGOUT POPUP */
+
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+}
+
+.modal-box {
+    width: 340px;
+    background: #E7F3F1;
+    color: #1F2933;
+    border-radius: 14px;
+    padding: 28px;
+    text-align: center;
+}
+
+.modal-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 22px;
+}
+
+.modal-btn {
+    background: #E37434;
+    color: #1F2933;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 30px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* NOTIFICATIONS */
+
+.notification-wrap {
+    position: relative;
+}
+
+.notification-box {
+    position: absolute;
+    top: 38px;
+    right: 0;
+    width: 270px;
+    background: #FFFFFF;
+    border: 1px solid #EEEEEA;
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    z-index: 60;
+}
+
+.notification-box p {
+    font-size: 13px;
+    color: #667373;
+    margin-top: 10px;
+}

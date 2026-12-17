@@ -7,7 +7,9 @@ import Home from "./pages/Home.jsx";
 import Internships from "./pages/Internships.jsx";
 import Applications from "./pages/Applications.jsx";
 import Planning from "./pages/Planning.jsx";
-
+import Settings from "./pages/Settings.jsx";
+import Profile from "./pages/Profile.jsx";
+import Documents from "./pages/Documents.jsx";
 
 function App() {
     const [collapsed, setCollapsed] = useState(false);
@@ -31,6 +33,9 @@ function App() {
                         <Route path="/internships" element={<Internships />} />
                         <Route path="/applications" element={<Applications />} />
                         <Route path="/planning" element={<Planning />} />
+                        <Route path="/settings" element={<Settings />} />
+                        <Route path="/profile" element={<Profile />} />
+                        <Route path="/documents" element={<Documents />} />
                         <Route path="*" element={<p>Coming soon.</p>} />
                     </Routes>
 </main>

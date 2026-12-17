@@ -32,13 +32,13 @@ const Home = () => {
             {/* HERO SECTION */}
             <section className="hero-section">
                 <div className="hero-icons" aria-hidden="true">
-    <GraduationCap />
-    <BriefcaseBusiness />
-    <FileText />
-    <Building2 />
-    <Search />
-    <Award />
-</div>
+                    <GraduationCap />
+                    <BriefcaseBusiness />
+                    <FileText />
+                    <Building2 />
+                    <Search />
+                    <Award />
+                </div>
 
                 <div className="hero-content">
                     <span className="hero-tag">
@@ -57,23 +57,19 @@ const Home = () => {
                     </p>
 
                     <div className="hero-buttons">
-    <button
-        className={active === "jobs" ? "primary-btn" : "secondary-btn"}
-        onClick={() => setActive("jobs")}
-    >
-        Explore Jobs <ArrowRight size={18} />
-    </button>
+                       <button
+                           className={active === "jobs" ? "primary-btn" : "secondary-btn"}
+                           onClick={() => setActive("jobs")}>
+                         Explore Jobs <ArrowRight size={18} />
+                       </button>
 
-    <button
-        className={active === "internships" ? "primary-btn" : "secondary-btn"}
-        onClick={() => setActive("internships")}
-    >
-        Find Internships <ArrowRight size={18} />
-    </button>
-</div>
+                       <button
+                           className={active === "internships" ? "primary-btn" : "secondary-btn"}
+                           onClick={() => setActive("internships")} >
+                           Find Internships <ArrowRight size={18} />
+                        </button>
                 </div>
-
-                
+                </div>
 
             </section>
 
@@ -92,7 +88,7 @@ const Home = () => {
                     </button>
                 </div>
 
-                                <FeaturedJobs />
+                <FeaturedJobs />
 
             </section>
 

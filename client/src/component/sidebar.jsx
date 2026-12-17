@@ -10,8 +10,10 @@ import {
     PanelLeftClose,
     PanelLeftOpen
 } from "lucide-react";
+import { useState } from "react";
 
 const Sidebar = ({ collapsed, setCollapsed }) => {
+    const [showLogout, setShowLogout] = useState(false);
     const menuItems = [
         { name: "Home", path: "/", icon: Home },
         { name: "Jobs", path: "/jobs", icon: BriefcaseBusiness },
@@ -67,17 +69,29 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
 
             <div className="sidebar-bottom">
 
-                <div className="menu-item" title={collapsed ? "Settings" : ""}>
-                    <Settings size={20} />
-                    {!collapsed && <span>Settings</span>}
-                </div>
+                <NavLink to="/settings" className="menu-item" title={collapsed ? "Settings" : ""}>
+                       <Settings size={20} />
+                       {!collapsed && <span>Settings</span>}
+                </NavLink>
 
-                <div className="menu-item logout" title={collapsed ? "Logout" : ""}>
+                <div className="menu-item logout" title={collapsed ? "Logout" : ""} onClick={() => setShowLogout(true)}>
                     <LogOut size={20} />
                     {!collapsed && <span>Logout</span>}
                 </div>
 
+                </div>
+                       {showLogout && (
+                <div className="modal-overlay">
+                <div className="modal-box">
+                <p>Are you sure you want to logout?</p>
+
+               <div className="modal-buttons">
+                <button className="modal-btn" onClick={() => setShowLogout(false)}>Yes</button>
+                <button className="modal-btn" onClick={() => setShowLogout(false)}>No</button>
             </div>
+        </div>
+    </div>
+)}
 
         </aside>
     );
