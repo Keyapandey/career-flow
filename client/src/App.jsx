@@ -4,7 +4,9 @@ import Jobs from "./pages/Jobs.jsx";
 import Sidebar from "./component/sidebar.jsx";
 import Topbar from "./component/topbar.jsx";
 import Home from "./pages/Home.jsx";
-
+import Internships from "./pages/Internships.jsx";
+import Applications from "./pages/Applications.jsx";
+import Planning from "./pages/Planning.jsx";
 
 
 function App() {
@@ -26,6 +28,9 @@ function App() {
                     <Routes>
                         <Route path="/" element={<Home />} />
                         <Route path="/jobs" element={<Jobs />} />
+                        <Route path="/internships" element={<Internships />} />
+                        <Route path="/applications" element={<Applications />} />
+                        <Route path="/planning" element={<Planning />} />
                         <Route path="*" element={<p>Coming soon.</p>} />
                     </Routes>
 </main>

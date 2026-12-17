@@ -131,3 +131,69 @@
     font-size: 13px;
     font-weight: 600;
 }
+
+/* JOB STATUS */
+
+.job-header-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.job-status {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.job-status.available {
+    background: #E7F3F1;
+    color: #007979;
+}
+
+.job-status.closed {
+    background: #FCE4E4;
+    color: #B42318;
+}
+
+/* JOB CARD FOOTER */
+
+.job-card-footer {
+    justify-content: space-between;
+}
+
+.job-deadline {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* APPLY BUTTON */
+
+.apply-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    background: #007979;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.apply-btn:hover:not(:disabled) {
+    background: #005F5F;
+    transform: translateY(-2px);
+}
+
+.apply-btn:disabled {
+    background: #B8C5C2;
+    cursor: not-allowed;
+}

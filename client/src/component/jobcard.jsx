@@ -1,4 +1,4 @@
-import { MapPin, Wallet, BriefcaseBusiness, Clock } from "lucide-react";
+import { MapPin, Wallet, BriefcaseBusiness, Clock, ArrowUpRight } from "lucide-react";
 
 const daysLeft = (deadline) => {
     const today = new Date();
@@ -7,20 +7,34 @@ const daysLeft = (deadline) => {
 };
 
 const formatDate = (date) =>
-    new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+    new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short"
+    });
 
 const JobCard = ({ job }) => {
     const left = daysLeft(job.deadline);
+    const isAvailable = left >= 0;
 
     return (
         <article className="job-card">
+
             <div className="job-card-header">
                 <div className="company-logo">{job.company[0]}</div>
+
                 <div className="job-card-title">
                     <h3>{job.role}</h3>
                     <p>{job.company}</p>
                 </div>
-                <span className="job-posted">Posted {formatDate(job.posted)}</span>
+
+                <div className="job-header-right">
+                    <span className={`job-status ${isAvailable ? "available" : "closed"}`}>
+                        {isAvailable ? "Available" : "Closed"}
+                    </span>
+                    <span className="job-posted">
+                        Posted {formatDate(job.posted)}
+                    </span>
+                </div>
             </div>
 
             <div className="job-card-details">
@@ -36,9 +50,24 @@ const JobCard = ({ job }) => {
             </ul>
 
             <div className="job-card-footer">
-                <Clock size={15} />
-                {left < 0 ? "Closed" : left === 0 ? "Last day to apply" : `${left} ${left === 1 ? "day" : "days"} left`}
+                <div className="job-deadline">
+                    <Clock size={15} />
+                    {left < 0
+                        ? "Deadline passed"
+                        : left === 0
+                        ? "Last day to apply"
+                        : `${left} ${left === 1 ? "day" : "days"} left`}
+                </div>
+
+                <button
+                    className="apply-btn"
+                    disabled={!isAvailable}
+                    type="button"
+                >
+                    Apply Now <ArrowUpRight size={16} />
+                </button>
             </div>
+
         </article>
     );
 };
