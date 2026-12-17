@@ -9,6 +9,9 @@ import {
     Smartphone,
     GraduationCap
 } from "lucide-react";
+import FeaturedJobs from "../component/featuredjobs.jsx";
+import { useState } from "react";
+import { FileText, Building2, Search, Award } from "lucide-react";
 
 const categories = [
     { name: "Software Development", icon: Code },
@@ -22,11 +25,20 @@ const categories = [
 ];
 
 const Home = () => {
+    const [active, setActive] = useState("jobs");
     return (
         <div className="home-page">
 
             {/* HERO SECTION */}
             <section className="hero-section">
+                <div className="hero-icons" aria-hidden="true">
+    <GraduationCap />
+    <BriefcaseBusiness />
+    <FileText />
+    <Building2 />
+    <Search />
+    <Award />
+</div>
 
                 <div className="hero-content">
                     <span className="hero-tag">
@@ -45,26 +57,23 @@ const Home = () => {
                     </p>
 
                     <div className="hero-buttons">
-                        <button className="primary-btn">
-                            Explore Jobs <ArrowRight size={18} />
-                        </button>
+    <button
+        className={active === "jobs" ? "primary-btn" : "secondary-btn"}
+        onClick={() => setActive("jobs")}
+    >
+        Explore Jobs <ArrowRight size={18} />
+    </button>
 
-                        <button className="secondary-btn">
-                            Find Internships
-                        </button>
-                    </div>
+    <button
+        className={active === "internships" ? "primary-btn" : "secondary-btn"}
+        onClick={() => setActive("internships")}
+    >
+        Find Internships <ArrowRight size={18} />
+    </button>
+</div>
                 </div>
 
-                <div className="hero-decoration">
-                    <div className="hero-circle">
-                        <GraduationCap size={95} strokeWidth={1.2} />
-                    </div>
-
-                    <div className="floating-card">
-                        <span>✦</span>
-                        Your future looks bright!
-                    </div>
-                </div>
+                
 
             </section>
 
@@ -83,11 +92,7 @@ const Home = () => {
                     </button>
                 </div>
 
-                <div className="featured-placeholder">
-                    <BriefcaseBusiness size={35} />
-                    <h3>Exciting opportunities await!</h3>
-                    <p>We'll bring the latest jobs and internships here.</p>
-                </div>
+                                <FeaturedJobs />
 
             </section>
 
