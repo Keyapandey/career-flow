@@ -1,0 +1,133 @@
+/* JOBS PAGE */
+
+.jobs-page {
+    max-width: 1100px;
+    margin: auto;
+}
+
+/* CATEGORY TABS */
+
+.job-tabs {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 10px;
+    margin-bottom: 22px;
+    scrollbar-width: thin;
+}
+
+.job-tab {
+    flex-shrink: 0;
+    padding: 9px 20px;
+    border: 1px solid #E5E7E2;
+    border-radius: 999px;
+    background: #FFFFFF;
+    color: #536060;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.job-tab.active {
+    background: #007979;
+    border-color: #007979;
+    color: #FFFFFF;
+}
+
+/* JOB CARDS */
+
+.job-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.job-card {
+    padding: 22px 24px;
+    background: #FDF0E6;
+    border: 1px solid #F6D5BD;
+    border-radius: 14px;
+}
+
+.job-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(227, 116, 52, 0.18);
+}
+
+.job-card .company-logo {
+    background: #007979;
+    border-color: #007979;
+    color: #FFFFFF;
+}
+
+.job-card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.job-card-title {
+    flex: 1;
+}
+
+.job-card-title p {
+    margin-top: 4px;
+    color: #667373;
+    font-size: 14px;
+}
+
+.job-posted {
+    font-size: 12px;
+    color: #929999;
+    white-space: nowrap;
+}
+
+/* LOCATION, PAY, EXPERIENCE */
+
+.job-card-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 28px;
+    margin-top: 16px;
+    color: #536060;
+    font-size: 14px;
+}
+
+.job-card-details span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* SKILLS */
+
+.job-skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+    margin-top: 16px;
+}
+
+.job-skills li {
+    padding: 5px 12px;
+    background: #E7F3F1;
+    color: #007979;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* DAYS LEFT */
+
+.job-card-footer {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid #F6D5BD;
+    color: #A94E17;
+    font-size: 13px;
+    font-weight: 600;
+}

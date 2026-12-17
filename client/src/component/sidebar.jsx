@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { NavLink } from "react-router-dom";
 import {
     Home,
     BriefcaseBusiness,
@@ -12,14 +12,12 @@ import {
 } from "lucide-react";
 
 const Sidebar = ({ collapsed, setCollapsed }) => {
-    const [active, setActive] = useState("Home");
-
     const menuItems = [
-        { name: "Home", icon: Home },
-        { name: "Jobs", icon: BriefcaseBusiness },
-        { name: "Internships", icon: GraduationCap },
-        { name: "Applications", icon: FileText },
-        { name: "Planning", icon: CalendarDays },
+        { name: "Home", path: "/", icon: Home },
+        { name: "Jobs", path: "/jobs", icon: BriefcaseBusiness },
+        { name: "Internships", path: "/internships", icon: GraduationCap },
+        { name: "Applications", path: "/applications", icon: FileText },
+        { name: "Planning", path: "/planning", icon: CalendarDays },
     ];
 
     return (
@@ -51,16 +49,17 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
                     const Icon = item.icon;
 
                     return (
-                        <div
+                        <NavLink
                             key={item.name}
-                            className={`menu-item ${active === item.name ? "active" : ""}`}
-                            onClick={() => setActive(item.name)}
+                            to={item.path}
+                            end
+                            className={({ isActive }) => `menu-item ${isActive ? "active" : ""}`}
                             title={collapsed ? item.name : ""}
                         >
                             <Icon size={20} />
 
                             {!collapsed && <span>{item.name}</span>}
-                        </div>
+                        </NavLink>
                     );
                 })}
 

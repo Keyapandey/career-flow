@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import Jobs from "./pages/Jobs.jsx";
 import Sidebar from "./component/sidebar.jsx";
 import Topbar from "./component/topbar.jsx";
 import Home from "./pages/Home.jsx";
@@ -9,6 +11,7 @@ function App() {
     const [collapsed, setCollapsed] = useState(false);
 
     return (
+        <BrowserRouter>
         <div className="app-layout">
 
             <Sidebar
@@ -20,11 +23,16 @@ function App() {
                 <Topbar />
 
                <main className="main-content">
-    <Home />
+                    <Routes>
+                        <Route path="/" element={<Home />} />
+                        <Route path="/jobs" element={<Jobs />} />
+                        <Route path="*" element={<p>Coming soon.</p>} />
+                    </Routes>
 </main>
             </div>
 
         </div>
+        </BrowserRouter>
     );
 }
 
