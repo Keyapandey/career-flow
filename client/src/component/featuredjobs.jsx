@@ -1,23 +1,32 @@
-import { useState } from "react";
 import { MapPin } from "lucide-react";
+import useJobs from "../useJobs.js";
+import useApply from "../useApply.js";
 
-const jobs = [
-    { id: 1, company: "Nimbus Labs", role: "Frontend Intern", pay: "₹10K/Month", location: "Work from Home", lastDate: "28 Dec" },
-    { id: 2, company: "PixelCraft", role: "UI/UX Design Intern", pay: "₹8K/Month", location: "Bengaluru", lastDate: "30 Dec" },
-    { id: 3, company: "DataNest", role: "Data Analyst Intern", pay: "₹7K/Month", location: "Kolkata", lastDate: "5 Jan" },
-    { id: 4, company: "CloudPeak", role: "Software Developer", pay: "₹25K/Month", location: "Remote", lastDate: "10 Jan" },
-    { id: 5, company: "Brightly", role: "Marketing Intern", pay: "₹6K/Month", location: "Pune", lastDate: "15 Jan" }
-];
+const formatDate = (date) =>
+    new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 
 const FeaturedJobs = () => {
-    const [applied, setApplied] = useState([]);
+    const { jobs, loading, error } = useJobs();
+    const { appliedIds, apply, message } = useApply();
+
+    const today = new Date().toLocaleDateString("en-CA");
+
+    // Jobs still open, closing soonest first
+    const open = jobs
+        .filter((job) => job.deadline >= today)
+        .sort((a, b) => a.deadline.localeCompare(b.deadline))
+        .slice(0, 6);
+
+    if (loading) return <p className="note">Loading opportunities...</p>;
+    if (error) return <p className="note">{error}</p>;
+    if (open.length === 0) return <p className="note">No open opportunities right now.</p>;
 
     return (
         <div className="job-ticker">
             <div className="job-track">
                 {[0, 1].map((copy) => (
                     <div className="job-list" key={copy}>
-                        {jobs.map((job) => (
+                        {open.map((job) => (
                             <div className="job-row" key={job.id}>
                                 <div className="job-top">
                                     <div className="company-logo">{job.company[0]}</div>
@@ -31,13 +40,13 @@ const FeaturedJobs = () => {
                                 <p className="job-location"><MapPin size={16} /> {job.location}</p>
 
                                 <div className="job-bottom">
-                                    <span>Apply by {job.lastDate}</span>
+                                    <span>Apply by {formatDate(job.deadline)}</span>
                                     <button
                                         className="apply-btn"
-                                        disabled={applied.includes(job.id)}
-                                        onClick={() => setApplied([...applied, job.id])}
+                                        disabled={appliedIds.includes(job.id)}
+                                        onClick={() => apply(job.id)}
                                     >
-                                        {applied.includes(job.id) ? "Applied" : "Apply"}
+                                        {appliedIds.includes(job.id) ? "Applied" : "Apply"}
                                     </button>
                                 </div>
                             </div>
@@ -45,6 +54,8 @@ const FeaturedJobs = () => {
                     </div>
                 ))}
             </div>
+
+            {message && <p className="toast">{message}</p>}
         </div>
     );
 };

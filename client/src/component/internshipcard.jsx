@@ -15,7 +15,7 @@ const formatDate = (date) =>
         month: "short"
     });
 
-const InternshipCard = ({ internship }) => {
+const InternshipCard = ({ internship, applied, onApply }) => {
     const left = daysLeft(internship.deadline);
     const isAvailable = left >= 0;
 
@@ -73,12 +73,13 @@ const InternshipCard = ({ internship }) => {
                 </div>
 
                 <button
-                    className="apply-btn"
-                    disabled={!isAvailable}
-                    type="button"
-                >
-                    Apply Now <ArrowUpRight size={16} />
-                </button>
+    className="apply-btn"
+    disabled={!isAvailable || applied}
+    type="button"
+    onClick={onApply}
+>
+    {applied ? "Applied" : "Apply Now"} <ArrowUpRight size={16} />
+</button>
             </div>
 
         </article>

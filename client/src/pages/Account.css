@@ -90,3 +90,128 @@ html[data-theme="dark"] {
     background: #FFFFFF;
     filter: invert(0.9) hue-rotate(180deg);
 }
+
+/* SKILLS */
+
+.skill-add {
+    display: flex;
+    gap: 10px;
+}
+
+.skill-add input {
+    flex: 1;
+    max-width: none;
+    width: auto;
+    padding: 9px;
+    border: 1px solid #D5E8E4;
+    border-radius: 8px;
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.panel .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #E7F3F1;
+    color: #007979;
+    border-radius: 20px;
+    padding: 6px 8px 6px 12px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.panel .chip button {
+    display: flex;
+    align-items: center;
+    background: none;
+    color: #E37434;
+    padding: 2px;
+    border-radius: 50%;
+}
+
+.form-error {
+    background: #FCE8E8;
+    color: #C62828;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 13px;
+}
+
+/* DOCUMENTS */
+
+.doc-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    background: #FAFAF8;
+    border: 1px solid #EEEEEA;
+    border-radius: 8px;
+}
+
+.doc-row strong {
+    font-size: 14px;
+}
+
+.doc-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.doc-actions a {
+    color: #007979;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.panel .doc-actions button {
+    padding: 7px 12px;
+    font-size: 13px;
+}
+
+.panel .doc-actions .danger {
+    background: #FCE8E8;
+    color: #C44C4C;
+}
+
+.doc-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+.panel .doc-form input:not([type="checkbox"]) {
+    width: auto;
+    max-width: none;
+    flex: 1;
+    min-width: 160px;
+}
+
+/* SKILL BOX TURNS INTO A TEXT BOX */
+
+.panel .skill-input {
+    display: flex;
+    gap: 8px;
+    max-width: 70%;
+}
+
+.panel .skill-input input {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+    max-width: none;
+}
+
+.panel .skill-input .cancel {
+    background: #EEF2F1;
+    color: #667373;
+    padding: 9px 10px;
+}

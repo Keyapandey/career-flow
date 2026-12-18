@@ -1,5 +1,7 @@
 import { useState } from "react";
 import InternshipCard from "../component/internshipcard.jsx";
+import useJobs from "../useJobs.js";
+import useApply from "../useApply.js";
 import "./Internships.css";
 
 const categories = [
@@ -7,76 +9,9 @@ const categories = [
     "Design", "Data", "Business", "Sales", "HR"
 ];
 
-const internships = [
-    {
-        id: 1,
-        category: "Developer",
-        company: "TechNova",
-        role: "Software Developer Intern",
-        location: "Remote",
-        pay: "₹12K/month",
-        skills: ["JavaScript", "React", "Node.js"],
-        posted: "2026-12-15",
-        deadline: "2027-01-10"
-    },
-    {
-        id: 2,
-        category: "Developer",
-        company: "CodeSphere",
-        role: "Frontend Developer Intern",
-        location: "Work from Home",
-        pay: "₹10K/month",
-        skills: ["HTML", "CSS", "React"],
-        posted: "2026-12-16",
-        deadline: "2027-01-05"
-    },
-    {
-        id: 3,
-        category: "Marketing",
-        company: "BrandBloom",
-        role: "Digital Marketing Intern",
-        location: "Pune",
-        pay: "₹8K/month",
-        skills: ["SEO", "Social Media", "Analytics"],
-        posted: "2026-12-14",
-        deadline: "2027-01-08"
-    },
-    {
-        id: 4,
-        category: "Content",
-        company: "WordCraft",
-        role: "Content Writing Intern",
-        location: "Remote",
-        pay: "₹7K/month",
-        skills: ["Writing", "Blogging", "Editing"],
-        posted: "2026-12-13",
-        deadline: "2027-01-02"
-    },
-    {
-        id: 5,
-        category: "Design",
-        company: "Pixel Studio",
-        role: "UI/UX Design Intern",
-        location: "Bengaluru",
-        pay: "₹10K/month",
-        skills: ["Figma", "Wireframing", "Prototyping"],
-        posted: "2026-12-12",
-        deadline: "2027-01-12"
-    },
-    {
-        id: 6,
-        category: "Data",
-        company: "DataWorks",
-        role: "Data Analyst Intern",
-        location: "Kolkata",
-        pay: "₹9K/month",
-        skills: ["SQL", "Excel", "Python"],
-        posted: "2026-12-16",
-        deadline: "2027-01-07"
-    }
-];
-
 const Internships = () => {
+    const { jobs: internships, loading, error } = useJobs("Internship");
+    const { appliedIds, apply, message } = useApply();
     const [category, setCategory] = useState("All");
 
     const visible = category === "All"
@@ -98,20 +33,27 @@ const Internships = () => {
                 ))}
             </div>
 
+            {loading && <p className="no-internships">Loading internships...</p>}
+            {error && <p className="no-internships">{error}</p>}
+
             <div className="internship-cards">
                 {visible.map((internship) => (
                     <InternshipCard
                         key={internship.id}
                         internship={internship}
+                        applied={appliedIds.includes(internship.id)}
+                        onApply={() => apply(internship.id)}
                     />
                 ))}
 
-                {visible.length === 0 && (
+                {!loading && !error && visible.length === 0 && (
                     <p className="no-internships">
                         No {category} internships yet.
                     </p>
                 )}
             </div>
+
+            {message && <p className="toast">{message}</p>}
 
         </div>
     );

@@ -1,0 +1,101 @@
+.auth-box {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    background: #FFFFFF;
+    color: #1F2933;
+    border: 1px solid #EEEEEA;
+    border-top: 4px solid #E37434;
+    border-radius: 14px;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.auth-logo {
+    font-size: 24px;
+    font-weight: 700;
+    color: #007979;
+}
+
+.auth-logo span {
+    color: #E37434;
+}
+
+.auth-message {
+    background: #FFF2E8;
+    color: #A94E17;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 13px;
+}
+
+.auth-box label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+}
+
+.auth-box input {
+    padding: 11px;
+    border: 1px solid #D5E8E4;
+    border-radius: 8px;
+    font: inherit;
+}
+
+.auth-tabs {
+    display: flex;
+    background: #E7F3F1;
+    border-radius: 8px;
+    padding: 4px;
+}
+
+.auth-tabs button {
+    flex: 1;
+    padding: 9px;
+    border: none;
+    background: transparent;
+    border-radius: 6px;
+    font-weight: 700;
+    color: #007979;
+    cursor: pointer;
+}
+
+.auth-tabs button.active {
+    background: #007979;
+    color: #FFFFFF;
+}
+
+.auth-submit {
+    background: #E37434;
+    color: #1F2933;
+    border: none;
+    border-radius: 8px;
+    padding: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.auth-submit:disabled {
+    background: #B8C5C2;
+}
+
+.auth-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: none;
+    border: none;
+    color: #667373;
+    cursor: pointer;
+}
+
+.auth-error {
+    background: #FCE8E8;
+    color: #C62828;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 13px;
+}
