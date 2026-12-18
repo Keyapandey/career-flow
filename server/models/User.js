@@ -6,7 +6,8 @@ const userSchema = new mongoose.Schema(
         email: { type: String, required: true, unique: true, lowercase: true, trim: true },
         password: { type: String, required: true, minlength: 6 },
         college: { type: String, trim: true, maxlength: 100, default: "" },
-        skills: { type: [String], default: [] }
+        skills: { type: [String], default: [] },
+        settings: { type: mongoose.Schema.Types.Mixed, default: {} }
     },
     { timestamps: true }
 );

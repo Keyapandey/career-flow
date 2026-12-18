@@ -47,3 +47,34 @@ exports.login = async (req, res) => {
         res.status(500).json({ message: "Server error" });
     }
 };
+
+exports.changePassword = async (req, res) => {
+    try {
+        const { currentPassword, newPassword } = req.body;
+
+        if (!currentPassword || !newPassword) {
+            return res.status(400).json({ message: "Both passwords are required" });
+        }
+        if (newPassword.length < 6) {
+            return res.status(400).json({ message: "New password must be at least 6 characters" });
+        }
+        if (currentPassword === newPassword) {
+            return res.status(400).json({ message: "New password must be different from the current one" });
+        }
+
+        const user = await User.findById(req.userId);
+        if (!user) return res.status(404).json({ message: "User not found" });
+
+        // 400, not 401, so the frontend doesn't log the user out
+        if (!(await bcrypt.compare(currentPassword, user.password))) {
+            return res.status(400).json({ message: "Current password is incorrect" });
+        }
+
+        user.password = await bcrypt.hash(newPassword, 10);
+        await user.save();
+
+        res.json({ message: "Password changed" });
+    } catch (error) {
+        res.status(500).json({ message: "Server error" });
+    }
+};

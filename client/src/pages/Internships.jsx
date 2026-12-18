@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import InternshipCard from "../component/internshipcard.jsx";
 import useJobs from "../useJobs.js";
 import useApply from "../useApply.js";
@@ -12,7 +12,9 @@ const categories = [
 const Internships = () => {
     const { jobs: internships, loading, error } = useJobs("Internship");
     const { appliedIds, apply, message } = useApply();
-    const [category, setCategory] = useState("All");
+        const [params, setParams] = useSearchParams();
+    const category = params.get("category") || "All";
+    const setCategory = (name) => setParams(name === "All" ? {} : { category: name });
 
     const visible = category === "All"
         ? internships

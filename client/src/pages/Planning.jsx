@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { api } from "../api.js";
 import {
     ChevronLeft,
     ChevronRight,
@@ -11,66 +12,88 @@ import {
 
 import "./Planning.css";
 
-const events = [
-    {
-        id: 1,
-        title: "Amazon - Software Development Intern",
-        description: "Technical interview",
-        date: "2026-12-18",
-        time: "11:00 AM",
-        type: "interview"
-    },
-    {
-        id: 2,
-        title: "Flipkart - Frontend Developer Intern",
-        description: "Follow up with recruiter",
-        date: "2026-12-18",
-        time: "02:00 PM",
-        type: "followup"
-    },
-    {
-        id: 3,
-        title: "Fregga Labs",
-        description: "Submit assessment",
-        date: "2026-12-20",
-        time: "11:59 PM",
-        type: "deadline"
-    },
-    {
-        id: 4,
-        title: "Microsoft - Software Engineer Intern",
-        description: "Application shortlisted",
-        date: "2026-12-21",
-        time: "10:00 AM",
-        type: "shortlisted"
-    },
-    {
-        id: 5,
-        title: "Google - STEP Intern",
-        description: "Application submitted",
-        date: "2026-12-22",
-        time: "09:30 AM",
-        type: "applied"
-    },
-    {
-        id: 6,
-        title: "Amazon - Software Development Intern",
-        description: "Follow up after interview",
-        date: "2026-12-24",
-        time: "12:00 PM",
-        type: "followup"
-    }
-];
+const TYPE = {
+    Applied: "applied",
+    Shortlisted: "shortlisted",
+    Interview: "interview",
+    Selected: "selected",
+    Rejected: "rejected"
+};
+
+const DESCRIPTION = {
+    Applied: "Application submitted",
+    Shortlisted: "Application shortlisted",
+    Interview: "Interview stage",
+    Selected: "Selected",
+    Rejected: "Application rejected"
+};
+
+// Turns the user's applications into calendar events
+const buildEvents = (applications) => {
+    const events = [];
+
+    applications.forEach((app) => {
+        const title = `${app.company} - ${app.role}`;
+
+        // One event for every status change
+        app.history.forEach((entry) => {
+            const when = new Date(entry.date);
+            const note = entry.note && entry.note !== "Application created" ? ` · ${entry.note}` : "";
+
+            events.push({
+                id: `${app._id}-${entry._id}`,
+                title,
+                description: `${DESCRIPTION[entry.status] || entry.status}${note}`,
+                date: when.toLocaleDateString("en-CA"),
+                time: when.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }),
+                at: when.getTime(),
+                type: TYPE[entry.status] || "applied"
+            });
+        });
+
+        // Follow-up date set in Applications
+        const finished = ["Selected", "Rejected"].includes(app.status);
+
+        if (app.nextStepDate && !finished) {
+            const date = app.nextStepDate.slice(0, 10);
+
+            events.push({
+                id: `${app._id}-next`,
+                title,
+                description: app.nextStep || "Follow up",
+                date,
+                time: "All day",
+                at: new Date(`${date}T00:00:00`).getTime(),
+                type: "followup"
+            });
+        }
+    });
+
+    return events;
+};
 
 const Planning = () => {
     const today = new Date();
+
+    const [applications, setApplications] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+
+    useEffect(() => {
+        api("/applications")
+            .then(setApplications)
+            .catch((err) => setError(err.message))
+            .finally(() => setLoading(false));
+    }, []);
+
+    const events = buildEvents(applications);
 
     const [currentMonth, setCurrentMonth] = useState(
         new Date(today.getFullYear(), today.getMonth(), 1)
     );
 
     const [selectedDate, setSelectedDate] = useState(
-        today.toISOString().split("T")[0]
+        today.toLocaleDateString("en-CA")
     );
 
     const year = currentMonth.getFullYear();
@@ -154,6 +177,8 @@ const Planning = () => {
                     <h1>My Planning</h1>
                     <p>Keep track of important dates, interviews and reminders.</p>
                 </div>
+                            {loading && <p className="note">Loading your activity...</p>}
+            {error && <p className="form-error">{error}</p>}
             </div>
 
             {/* MAIN LAYOUT */}
@@ -184,7 +209,7 @@ const Planning = () => {
                         {monthEvents.length > 0 ? (
                             monthEvents
                                 .slice()
-                                .sort((a, b) => a.date.localeCompare(b.date))
+                                .sort((a, b) => a.at - b.at)
                                 .map(event => (
                                     <div className="timeline-item" key={event.id}>
 
@@ -304,13 +329,14 @@ const Planning = () => {
 
                     {/* CALENDAR LEGEND */}
 
-                    <div className="calendar-legend">
+                                        <div className="calendar-legend">
                         <span><i className="legend-dot applied"></i> Applied</span>
+                        <span><i className="legend-dot shortlisted"></i> Shortlisted</span>
                         <span><i className="legend-dot interview"></i> Interview</span>
-                        <span><i className="legend-dot deadline"></i> Deadline</span>
                         <span><i className="legend-dot followup"></i> Follow-up</span>
+                        <span><i className="legend-dot selected"></i> Selected</span>
+                        <span><i className="legend-dot rejected"></i> Rejected</span>
                     </div>
-
                     {/* SELECTED DATE EVENTS */}
 
                     <div className="selected-date-events">

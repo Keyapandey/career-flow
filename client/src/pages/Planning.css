@@ -416,3 +416,31 @@
 .timeline.no-timeline-events::before {
     display: none;
 }
+
+/* SHORTLISTED, SELECTED, REJECTED */
+
+.legend-dot.shortlisted {
+    background: #26834A;
+}
+
+.calendar-dot.selected,
+.legend-dot.selected {
+    background: #D4A017;
+}
+
+.calendar-dot.rejected,
+.legend-dot.rejected {
+    background: #C44C4C;
+}
+
+.timeline-marker.selected,
+.selected-event-icon.selected {
+    background: #FFF6D6;
+    color: #B58900;
+}
+
+.timeline-marker.rejected,
+.selected-event-icon.rejected {
+    background: #FCE8E8;
+    color: #C44C4C;
+}

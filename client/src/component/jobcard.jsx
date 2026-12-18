@@ -13,8 +13,8 @@ const formatDate = (date) =>
     });
 
 const JobCard = ({ job, applied, onApply }) => {
-    const left = daysLeft(job.deadline);
-    const isAvailable = left >= 0;
+const left = daysLeft(job.deadline);
+const isAvailable = left >= 0;
 
     return (
         <article className="job-card">
@@ -59,7 +59,7 @@ const JobCard = ({ job, applied, onApply }) => {
                         : `${left} ${left === 1 ? "day" : "days"} left`}
                 </div>
 
-                                <button
+                <button
                     className="apply-btn"
                     disabled={!isAvailable || applied}
                     type="button"

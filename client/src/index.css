@@ -745,3 +745,7 @@ body {
     font-size: 13px;
     z-index: 300;
 }
+
+.category-card {
+    cursor: pointer;
+}

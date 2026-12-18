@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Search, Bell, ChevronDown, User } from "lucide-react";
 import { useAuth } from "../AuthContext.jsx";
 import useSaved from "../useSaved.js";
@@ -10,6 +10,21 @@ const Topbar = () => {
     const [open, setOpen] = useState(false);
     const [showNotes, setShowNotes] = useState(false);
     const [theme, setTheme] = useSaved("theme", "light");
+    const navigate = useNavigate();
+    const location = useLocation();
+    const [params] = useSearchParams();
+    const [query, setQuery] = useState("");
+
+    // Keep the box in sync: show the search on the results page, clear it elsewhere
+    useEffect(() => {
+        setQuery(location.pathname === "/search" ? params.get("q") || "" : "");
+    }, [location.pathname, params]);
+
+    const search = (e) => {
+        e.preventDefault();
+        const text = query.trim();
+        if (text) navigate(`/search?q=${encodeURIComponent(text)}`);
+    };
 
     useEffect(() => {
         document.documentElement.dataset.theme = theme;
@@ -22,10 +37,15 @@ const Topbar = () => {
 
     return (
         <header className="topbar">
-            <div className="search-container">
+                <form className="search-container" onSubmit={search}>
                 <Search size={19} />
-                <input type="text" placeholder="Search jobs, companies, internships..." />
-            </div>
+                <input
+                    type="text"
+                    placeholder="Search jobs, companies, internships..."
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                />
+            </form>
 
             <div className="topbar-right">
                 <div className="notification-wrap">

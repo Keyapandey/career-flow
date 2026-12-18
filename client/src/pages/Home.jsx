@@ -10,22 +10,22 @@ import {
     GraduationCap
 } from "lucide-react";
 import FeaturedJobs from "../component/featuredjobs.jsx";
-import { useState } from "react";
 import { FileText, Building2, Search, Award } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 const categories = [
-    { name: "Software Development", icon: Code },
-    { name: "UI/UX Design", icon: Palette },
-    { name: "Data Science", icon: ChartNoAxesCombined },
-    { name: "Marketing", icon: Megaphone },
-    { name: "Business", icon: BriefcaseBusiness },
-    { name: "Data Analytics", icon: Database },
-    { name: "Mobile Development", icon: Smartphone },
-    { name: "Internships", icon: GraduationCap }
+    { name: "Software Development", icon: Code, to: "/jobs?category=Developer" },
+    { name: "UI/UX Design", icon: Palette, to: "/jobs?category=Design" },
+    { name: "Data Science", icon: ChartNoAxesCombined, to: "/jobs?category=Data" },
+    { name: "Marketing", icon: Megaphone, to: "/jobs?category=Marketing" },
+    { name: "Business", icon: BriefcaseBusiness, to: "/jobs?category=Business" },
+    { name: "Data Analytics", icon: Database, to: "/jobs?category=Data" },
+    { name: "Mobile Development", icon: Smartphone, to: "/jobs?category=Developer" },
+    { name: "Internships", icon: GraduationCap, to: "/internships" }
 ];
 
 const Home = () => {
-    const [active, setActive] = useState("jobs");
+        const navigate = useNavigate();
     return (
         <div className="home-page">
 
@@ -56,19 +56,15 @@ const Home = () => {
                         dreamed of.
                     </p>
 
-                    <div className="hero-buttons">
-                       <button
-                           className={active === "jobs" ? "primary-btn" : "secondary-btn"}
-                           onClick={() => setActive("jobs")}>
-                         Explore Jobs <ArrowRight size={18} />
-                       </button>
-
-                       <button
-                           className={active === "internships" ? "primary-btn" : "secondary-btn"}
-                           onClick={() => setActive("internships")} >
-                           Find Internships <ArrowRight size={18} />
+                        <div className="hero-buttons">
+                        <button className="primary-btn" onClick={() => navigate("/jobs")}>
+                            Explore Jobs <ArrowRight size={18} />
                         </button>
-                </div>
+
+                        <button className="secondary-btn" onClick={() => navigate("/internships")}>
+                            Find Internships <ArrowRight size={18} />
+                        </button>
+                    </div>
                 </div>
 
             </section>
@@ -83,7 +79,7 @@ const Home = () => {
                         <p>Find something exciting for your next career move.</p>
                     </div>
 
-                    <button className="view-all-btn">
+                    <button className="view-all-btn" onClick={() => navigate("/jobs")}>
                         View all <ArrowRight size={16} />
                     </button>
                 </div>
@@ -108,10 +104,14 @@ const Home = () => {
                         const Icon = category.icon;
 
                         return (
-                            <div className="category-card" key={index}>
-                                <div className="category-icon">
-                                    <Icon size={23} />
-                                </div>
+                            <div
+                                className="category-card"
+                                key={index}
+                                role="link"
+                                tabIndex={0}
+                                onClick={() => navigate(category.to)}
+                                onKeyDown={(e) => e.key === "Enter" && navigate(category.to)}
+                            >
 
                                 <h3>{category.name}</h3>
                                 <ArrowRight size={17} className="category-arrow" />

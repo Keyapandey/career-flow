@@ -1,8 +1,8 @@
 import { MapPin, Wallet, Clock, ArrowUpRight } from "lucide-react";
 
 const daysLeft = (deadline) => {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+const today = new Date();
+today.setHours(0, 0, 0, 0);
 
     return Math.round(
         (new Date(`${deadline}T00:00:00`) - today) / 86400000
@@ -73,13 +73,13 @@ const InternshipCard = ({ internship, applied, onApply }) => {
                 </div>
 
                 <button
-    className="apply-btn"
-    disabled={!isAvailable || applied}
-    type="button"
-    onClick={onApply}
->
-    {applied ? "Applied" : "Apply Now"} <ArrowUpRight size={16} />
-</button>
+                    className="apply-btn"
+                    disabled={!isAvailable || applied}
+                    type="button"
+                    onClick={onApply}
+                 >
+                {applied ? "Applied" : "Apply Now"} <ArrowUpRight size={16} />
+                </button>
             </div>
 
         </article>

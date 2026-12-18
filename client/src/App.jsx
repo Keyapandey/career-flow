@@ -12,6 +12,7 @@ import Planning from "./pages/Planning.jsx";
 import Settings from "./pages/Settings.jsx";
 import Profile from "./pages/Profile.jsx";
 import Documents from "./pages/Documents.jsx";
+import Search from "./pages/Search.jsx";
 
 // Guests who open one of these pages by link get the login popup on Home
 const RequireAuth = ({ children }) => {
@@ -43,6 +44,7 @@ function App() {
                                 <Route path="/" element={<Home />} />
                                 <Route path="/jobs" element={<Jobs />} />
                                 <Route path="/internships" element={<Internships />} />
+                                <Route path="/search" element={<Search />} />
                                 <Route path="/applications" element={<RequireAuth><Applications /></RequireAuth>} />
                                 <Route path="/planning" element={<RequireAuth><Planning /></RequireAuth>} />
                                 <Route path="/settings" element={<RequireAuth><Settings /></RequireAuth>} />

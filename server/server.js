@@ -13,6 +13,7 @@ app.use("/api/applications", require("./routes/applicationRoutes"));
 app.use("/api/profile", require("./routes/profileRoutes"));
 app.use("/api/skills", require("./routes/skillRoutes"));
 app.use("/api/documents", require("./routes/documentRoutes"));
+app.use("/api/settings", require("./routes/settingsRoutes"));
 
 app.get("/api/health", (req, res) => {
     res.json({ status: "ok" });
