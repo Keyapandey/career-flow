@@ -33,6 +33,7 @@ beforeAll(async () => {
 });
 
 afterEach(async () => {
+    process.env.AUTH_RATE_LIMIT_MAX = "1000";
     if (mongoose.connection.readyState !== 1) return;
 
     await Promise.all(
@@ -108,6 +109,53 @@ describe("authentication", () => {
 
         expect(response.status).toBe(401);
         expect(response.body.message).toBe("Invalid email or password");
+    });
+
+    test("rate limits repeated login failures with a 429 message", async () => {
+        process.env.AUTH_RATE_LIMIT_MAX = "2";
+        const login = () => request(app)
+            .post("/api/auth/login")
+            .set("X-Forwarded-For", "203.0.113.42")
+            .send({ email: "missing@example.com", password: "wrong-password" });
+
+        expect((await login()).status).toBe(401);
+        expect((await login()).status).toBe(401);
+        const limited = await login();
+
+        expect(limited.status).toBe(429);
+        expect(limited.body).toEqual({
+            message: "Too many authentication attempts. Please try again later."
+        });
+    });
+
+    test("does not count successful logins toward the rate limit", async () => {
+        await signup();
+        process.env.AUTH_RATE_LIMIT_MAX = "1";
+        const login = () => request(app)
+            .post("/api/auth/login")
+            .set("X-Forwarded-For", "203.0.113.43")
+            .send({ email: "test@example.com", password: "password123" });
+
+        expect((await login()).status).toBe(200);
+        expect((await login()).status).toBe(200);
+    });
+
+    test("rate limits password-change attempts", async () => {
+        const token = await createUserToken();
+        process.env.AUTH_RATE_LIMIT_MAX = "1";
+        const changePassword = () => request(app)
+            .put("/api/auth/password")
+            .set("Authorization", `Bearer ${token}`)
+            .set("X-Forwarded-For", "203.0.113.44")
+            .send({ currentPassword: "wrong-password", newPassword: "new-password" });
+
+        expect((await changePassword()).status).toBe(400);
+        const limited = await changePassword();
+
+        expect(limited.status).toBe(429);
+        expect(limited.body).toEqual({
+            message: "Too many authentication attempts. Please try again later."
+        });
     });
 });
 
@@ -254,4 +302,16 @@ test("rejects access to a protected route without a token", async () => {
 
     expect(response.status).toBe(401);
     expect(response.body.message).toBe("Please log in");
+});
+
+test("CORS does not allow an unconfigured origin", async () => {
+    const response = await request(app)
+        .get("/api/health")
+        .set("Origin", "https://untrusted.example");
+
+    expect(response.headers["access-control-allow-origin"]).toBeUndefined();
+});
+
+test("configures proxy trust from TRUST_PROXY", () => {
+    expect(app.get("trust proxy")).toBe(1);
 });
