@@ -18,6 +18,11 @@ app.get("/api/health", (req, res) => {
     res.json({ status: "ok" });
 });
 
+app.use((req, res) => {
+    res.status(404).json({ message: "Route not found" });
+});
+app.use(require("./middleware/errorHandler"));
+
 if (require.main === module) {
     require("dotenv").config();
     connectDB().then(() => {

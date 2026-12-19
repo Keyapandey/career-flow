@@ -42,12 +42,7 @@ const Settings = () => {
         }
     };
 
-    const download = () => {
-        const link = document.createElement("a");
-        link.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)]));
-        link.download = "careerflow-settings.json";
-        link.click();
-    };
+    
     
     const changePassword = async (e) => {
     e.preventDefault();
@@ -145,10 +140,7 @@ const Settings = () => {
                 {pwError && <p className="form-error">{pwError}</p>}
             </form>
 
-            <section className="panel">
-                <h2>Data Management</h2>
-                <button type="button" onClick={download}>Download my settings</button>
-            </section>
+            
 
                         <button type="button" className="save-btn" onClick={save} disabled={saving}>{saving ? "Saving..." : "Save settings"}</button>
             {message && <p className="note">{message}</p>}

@@ -12,7 +12,7 @@ const categories = [
 const Internships = () => {
     const { jobs: internships, loading, error } = useJobs("Internship");
     const { appliedIds, apply, message } = useApply();
-        const [params, setParams] = useSearchParams();
+    const [params, setParams] = useSearchParams();
     const category = params.get("category") || "All";
     const setCategory = (name) => setParams(name === "All" ? {} : { category: name });
 

@@ -1,6 +1,6 @@
 const Job = require("../models/Job");
 
-exports.getJobs = async (req, res) => {
+exports.getJobs = async (req, res, next) => {
     try {
         const { type, category, search } = req.query;
         const filter = {};
@@ -15,6 +15,6 @@ exports.getJobs = async (req, res) => {
         const jobs = await Job.find(filter).sort({ posted: -1 });
         res.json(jobs);
     } catch (error) {
-        res.status(500).json({ message: "Server error" });
+        next(error);
     }
 };

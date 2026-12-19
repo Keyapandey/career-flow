@@ -1,6 +1,5 @@
 const mongoose = require("mongoose");
-
-const STATUSES = ["Applied", "Shortlisted", "Interview", "Selected", "Rejected"];
+const { STATUSES } = require("../middleware/validate");
 
 const applicationSchema = new mongoose.Schema(
     {

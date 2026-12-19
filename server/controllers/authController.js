@@ -1,19 +1,16 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const { validateBody, validateLogin, validateSignup } = require("../middleware/validate");
 
 const makeToken = (id) => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "7d" });
 
-exports.signup = async (req, res) => {
+exports.signup = async (req, res, next) => {
     try {
+        validateBody(req.body);
         const { name, email, password } = req.body;
 
-        if (!name || !email || !password) {
-            return res.status(400).json({ message: "Name, email and password are required" });
-        }
-        if (password.length < 6) {
-            return res.status(400).json({ message: "Password must be at least 6 characters" });
-        }
+        validateSignup(req.body);
         if (await User.findOne({ email })) {
             return res.status(409).json({ message: "Email already registered" });
         }
@@ -26,14 +23,16 @@ exports.signup = async (req, res) => {
             user: { id: user._id, name: user.name, email: user.email }
         });
     } catch (error) {
-        res.status(500).json({ message: "Server error" });
+        next(error);
     }
 };
 
-exports.login = async (req, res) => {
+exports.login = async (req, res, next) => {
     try {
+        validateBody(req.body);
         const { email, password } = req.body;
 
+        validateLogin(req.body);
         const user = await User.findOne({ email });
         if (!user || !(await bcrypt.compare(password, user.password))) {
             return res.status(401).json({ message: "Invalid email or password" });
@@ -44,11 +43,11 @@ exports.login = async (req, res) => {
             user: { id: user._id, name: user.name, email: user.email }
         });
     } catch (error) {
-        res.status(500).json({ message: "Server error" });
+        next(error);
     }
 };
 
-exports.changePassword = async (req, res) => {
+exports.changePassword = async (req, res, next) => {
     try {
         const { currentPassword, newPassword } = req.body;
 
@@ -75,6 +74,6 @@ exports.changePassword = async (req, res) => {
 
         res.json({ message: "Password changed" });
     } catch (error) {
-        res.status(500).json({ message: "Server error" });
+        next(error);
     }
 };

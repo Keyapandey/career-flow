@@ -78,6 +78,10 @@ const Planning = () => {
     const [applications, setApplications] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [preferences, setPreferences] = useState({
+    weekStart: "Monday",
+    dateFormat: "DD/MM/YYYY"
+});
 
     useEffect(() => {
         api("/applications")
@@ -85,6 +89,16 @@ const Planning = () => {
             .catch((err) => setError(err.message))
             .finally(() => setLoading(false));
     }, []);
+    useEffect(() => {
+    api("/settings")
+        .then((settings) => {
+            setPreferences({
+                weekStart: settings.weekStart || "Monday",
+                dateFormat: settings.dateFormat || "DD/MM/YYYY"
+            });
+        })
+        .catch((err) => console.error("Could not load calendar preferences:", err));
+}, []);
 
     const events = buildEvents(applications);
 
@@ -99,11 +113,19 @@ const Planning = () => {
     const year = currentMonth.getFullYear();
     const month = currentMonth.getMonth();
 
-    const firstDay = new Date(year, month, 1).getDay();
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
+   const firstDay = new Date(year, month, 1).getDay();
+const daysInMonth = new Date(year, month + 1, 0).getDate();
 
-    // Monday-first calendar
-    const startingDay = (firstDay + 6) % 7;
+// Dynamically calculate the first calendar column
+const startingDay =
+    preferences.weekStart === "Sunday"
+        ? firstDay
+        : (firstDay + 6) % 7;
+
+const weekdays =
+    preferences.weekStart === "Sunday"
+        ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+        : ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
     const monthName = currentMonth.toLocaleDateString("en-IN", {
         month: "long",
@@ -117,15 +139,23 @@ const Planning = () => {
     };
 
     const formatDate = (date) => {
-        const d = new Date(`${date}T00:00:00`);
+    if (!date) return "";
 
-        return d.toLocaleDateString("en-IN", {
-            day: "numeric",
-            month: "short",
-            year: "numeric"
-        });
-    };
+    const d = new Date(`${date}T00:00:00`);
 
+    const day = String(d.getDate()).padStart(2, "0");
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const year = d.getFullYear();
+
+    switch (preferences.dateFormat) {
+        case "MM/DD/YYYY":
+            return `${month}/${day}/${year}`;
+
+        case "DD/MM/YYYY":
+        default:
+            return `${day}/${month}/${year}`;
+    }
+};
     const selectedEvents = events.filter(
         event => event.date === selectedDate
     );
@@ -178,8 +208,8 @@ const Planning = () => {
                     <p>Keep track of important dates, interviews and reminders.</p>
                 </div>
                             {loading && <p className="note">Loading your activity...</p>}
-            {error && <p className="form-error">{error}</p>}
-            </div>
+                            {error && <p className="form-error">{error}</p>}
+                </div>
 
             {/* MAIN LAYOUT */}
 
@@ -193,14 +223,14 @@ const Planning = () => {
                         <div>
                             <h2>Activity Timeline</h2>
                             <p>
-    {year < today.getFullYear() ||
-    (year === today.getFullYear() && month < today.getMonth())
-        ? "Your past career activities"
-        : year > today.getFullYear() ||
-          (year === today.getFullYear() && month > today.getMonth())
-        ? "Your upcoming career activities"
-        : "Your career activities this month"}
-</p>
+                            {year < today.getFullYear() ||
+                            (year === today.getFullYear() && month < today.getMonth())
+                            ? "Your past career activities"
+                            : year > today.getFullYear() ||
+                            (year === today.getFullYear() && month > today.getMonth())
+                            ? "Your upcoming career activities"
+                            : "Your career activities this month"}
+                            </p>
                         </div>
                     </div>
 
@@ -271,12 +301,12 @@ const Planning = () => {
 
                     {/* CALENDAR GRID */}
 
-                    <div className="calendar-grid">
+                        <div className="calendar-grid">
 
-                        {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(day => (
-                            <div className="calendar-weekday" key={day}>
-                                {day}
-                            </div>
+                        {weekdays.map(day => (
+                        <div className="calendar-weekday" key={day}>
+                             {day}
+                        </div>
                         ))}
 
                         {calendarDays.map((day, index) => {

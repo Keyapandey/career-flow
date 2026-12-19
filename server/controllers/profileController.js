@@ -9,18 +9,18 @@ const shape = (user) => ({
     skills: user.skills || []
 });
 
-exports.getProfile = async (req, res) => {
+exports.getProfile = async (req, res, next) => {
     try {
         const user = await User.findById(req.userId);
         if (!user) return res.status(404).json({ message: "User not found" });
 
         res.json(shape(user));
     } catch (error) {
-        res.status(500).json({ message: "Server error" });
+        next(error);
     }
 };
 
-exports.updateProfile = async (req, res) => {
+exports.updateProfile = async (req, res, next) => {
     try {
         const { name, college = "", skills = [] } = req.body;
 
@@ -53,16 +53,16 @@ exports.updateProfile = async (req, res) => {
 
         res.json(shape(user));
     } catch (error) {
-        res.status(500).json({ message: "Server error" });
+        next(error);
     }
 };
 
 // The ready-made skill list that users pick from
-exports.getSkills = async (req, res) => {
+exports.getSkills = async (req, res, next) => {
     try {
         const skills = await Skill.find().sort({ name: 1 });
         res.json(skills.map((skill) => skill.name));
     } catch (error) {
-        res.status(500).json({ message: "Server error" });
+        next(error);
     }
 };

@@ -19,18 +19,18 @@ const CHOICES = {
     reminder: ["1 day before", "1 hour before"]
 };
 
-exports.getSettings = async (req, res) => {
+exports.getSettings = async (req, res, next) => {
     try {
         const user = await User.findById(req.userId);
         if (!user) return res.status(404).json({ message: "User not found" });
 
         res.json({ ...DEFAULTS, ...(user.settings || {}) });
     } catch (error) {
-        res.status(500).json({ message: "Server error" });
+        next(error);
     }
 };
 
-exports.updateSettings = async (req, res) => {
+exports.updateSettings = async (req, res, next) => {
     try {
         const clean = {};
 
@@ -54,6 +54,6 @@ exports.updateSettings = async (req, res) => {
 
         res.json(user.settings);
     } catch (error) {
-        res.status(500).json({ message: "Server error" });
+        next(error);
     }
 };

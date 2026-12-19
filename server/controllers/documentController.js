@@ -1,8 +1,8 @@
 const fs = require("fs");
 const path = require("path");
-const mongoose = require("mongoose");
 const Document = require("../models/Document");
 const { uploadDir, types } = require("../middleware/upload");
+const { validateBody, validateId } = require("../middleware/validate");
 
 const KINDS = ["resume", "certificate", "portfolio", "other"];
 const MAX_DOCUMENTS = 30;
@@ -11,17 +11,17 @@ const removeFile = (storedName) => {
     if (storedName) fs.unlink(path.join(uploadDir, storedName), () => {});
 };
 
-exports.getDocuments = async (req, res) => {
+exports.getDocuments = async (req, res, next) => {
     try {
         const documents = await Document.find({ user: req.userId }).select("-storedName").sort({ createdAt: -1 });
         res.json(documents);
     } catch (error) {
-        res.status(500).json({ message: "Server error" });
+        next(error);
     }
 };
 
 // A file (resume, certificate, other) or a link (portfolio)
-exports.createDocument = async (req, res) => {
+exports.createDocument = async (req, res, next) => {
     const file = req.file;
     const fail = (status, message) => {
         if (file) removeFile(file.filename);
@@ -29,6 +29,7 @@ exports.createDocument = async (req, res) => {
     };
 
     try {
+        validateBody(req.body);
         const { kind, url } = req.body;
         let title = (req.body.title || "").trim();
 
@@ -81,16 +82,15 @@ exports.createDocument = async (req, res) => {
         res.status(201).json(saved);
     } catch (error) {
         if (error.name === "ValidationError") return fail(400, "Title is too long");
-        fail(500, "Server error");
+        if (file) removeFile(file.filename);
+        next(error);
     }
 };
 
 // Files are private: only the owner can open them
-exports.getFile = async (req, res) => {
+exports.getFile = async (req, res, next) => {
     try {
-        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
-            return res.status(400).json({ message: "Invalid id" });
-        }
+        validateId(req.params.id);
 
         const document = await Document.findOne({ _id: req.params.id, user: req.userId });
         if (!document || !document.storedName) return res.status(404).json({ message: "File not found" });
@@ -101,15 +101,13 @@ exports.getFile = async (req, res) => {
             if (err && !res.headersSent) res.status(404).json({ message: "File not found" });
         });
     } catch (error) {
-        res.status(500).json({ message: "Server error" });
+        next(error);
     }
 };
 
-exports.deleteDocument = async (req, res) => {
+exports.deleteDocument = async (req, res, next) => {
     try {
-        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
-            return res.status(400).json({ message: "Invalid id" });
-        }
+        validateId(req.params.id);
 
         const document = await Document.findOneAndDelete({ _id: req.params.id, user: req.userId });
         if (!document) return res.status(404).json({ message: "Document not found" });
@@ -117,6 +115,6 @@ exports.deleteDocument = async (req, res) => {
         removeFile(document.storedName);
         res.json({ message: "Document deleted" });
     } catch (error) {
-        res.status(500).json({ message: "Server error" });
+        next(error);
     }
 };

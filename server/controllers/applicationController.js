@@ -1,19 +1,28 @@
 const mongoose = require("mongoose");
 const Application = require("../models/Application");
 const Job = require("../models/Job");
-const { STATUSES } = Application;
-
-const validId = (id) => mongoose.Types.ObjectId.isValid(id);
+const {
+    STATUSES,
+    validateApplicationFields,
+    validateBody,
+    validateId,
+    validateOptionalDate,
+    validateStatus
+} = require("../middleware/validate");
 
 // Apply to a listed job (jobId) or add an external one (company + role)
-exports.createApplication = async (req, res) => {
+exports.createApplication = async (req, res, next) => {
     try {
-        const { jobId, company, role, type, location, status = "Applied", notes } = req.body;
+        validateBody(req.body);
+        const { jobId, company, role, type, location, status = "Applied", notes, nextStepDate } = req.body;
         let data;
 
-        if (jobId) {
-            if (!validId(jobId)) return res.status(400).json({ message: "Invalid job id" });
+        if (jobId) validateId(jobId);
+        else validateApplicationFields({ company, role });
+        validateStatus(status);
+        validateOptionalDate(nextStepDate, "Next step date");
 
+        if (jobId) {
             const job = await Job.findById(jobId);
             if (!job) return res.status(404).json({ message: "Job not found" });
             if (job.deadline < new Date()) {
@@ -22,14 +31,7 @@ exports.createApplication = async (req, res) => {
 
             data = { job: job._id, company: job.company, role: job.role, type: job.type, location: job.location };
         } else {
-            if (!company || !role) {
-                return res.status(400).json({ message: "Company and role are required" });
-            }
             data = { company, role, type, location };
-        }
-
-        if (!STATUSES.includes(status)) {
-            return res.status(400).json({ message: "Invalid status" });
         }
 
         const application = await Application.create({
@@ -37,6 +39,7 @@ exports.createApplication = async (req, res) => {
             user: req.userId,
             status,
             notes,
+            nextStepDate: nextStepDate || undefined,
             history: [{ status, note: "Application created" }]
         });
 
@@ -45,11 +48,11 @@ exports.createApplication = async (req, res) => {
         if (error.code === 11000) {
             return res.status(409).json({ message: "You have already applied to this job" });
         }
-        res.status(500).json({ message: "Server error" });
+        next(error);
     }
 };
 
-exports.getApplications = async (req, res) => {
+exports.getApplications = async (req, res, next) => {
     try {
         const filter = { user: req.userId };
         if (req.query.status) filter.status = req.query.status;
@@ -57,37 +60,37 @@ exports.getApplications = async (req, res) => {
         const applications = await Application.find(filter).sort({ updatedAt: -1 });
         res.json(applications);
     } catch (error) {
-        res.status(500).json({ message: "Server error" });
+        next(error);
     }
 };
 
-exports.getApplication = async (req, res) => {
+exports.getApplication = async (req, res, next) => {
     try {
-        if (!validId(req.params.id)) return res.status(400).json({ message: "Invalid id" });
+        validateId(req.params.id);
 
         const application = await Application.findOne({ _id: req.params.id, user: req.userId });
         if (!application) return res.status(404).json({ message: "Application not found" });
 
         res.json(application);
     } catch (error) {
-        res.status(500).json({ message: "Server error" });
+        next(error);
     }
 };
 
 // Change status (adds to history) and/or edit next step and notes
-exports.updateApplication = async (req, res) => {
+exports.updateApplication = async (req, res, next) => {
     try {
-        if (!validId(req.params.id)) return res.status(400).json({ message: "Invalid id" });
+        validateBody(req.body);
+        validateId(req.params.id);
 
         const application = await Application.findOne({ _id: req.params.id, user: req.userId });
         if (!application) return res.status(404).json({ message: "Application not found" });
 
         const { status, note, nextStep, nextStepDate, notes } = req.body;
 
+        if (status !== undefined) validateStatus(status);
+        validateOptionalDate(nextStepDate, "Next step date");
         if (status && status !== application.status) {
-            if (!STATUSES.includes(status)) {
-                return res.status(400).json({ message: "Invalid status" });
-            }
             application.status = status;
             application.history.push({ status, note });
         }
@@ -99,25 +102,25 @@ exports.updateApplication = async (req, res) => {
         await application.save();
         res.json(application);
     } catch (error) {
-        res.status(500).json({ message: "Server error" });
+        next(error);
     }
 };
 
-exports.deleteApplication = async (req, res) => {
+exports.deleteApplication = async (req, res, next) => {
     try {
-        if (!validId(req.params.id)) return res.status(400).json({ message: "Invalid id" });
+        validateId(req.params.id);
 
         const deleted = await Application.findOneAndDelete({ _id: req.params.id, user: req.userId });
         if (!deleted) return res.status(404).json({ message: "Application not found" });
 
         res.json({ message: "Application deleted" });
     } catch (error) {
-        res.status(500).json({ message: "Server error" });
+        next(error);
     }
 };
 
 // Counts for the dashboard
-exports.getStats = async (req, res) => {
+exports.getStats = async (req, res, next) => {
     try {
         const rows = await Application.aggregate([
             { $match: { user: new mongoose.Types.ObjectId(req.userId) } },
@@ -129,6 +132,6 @@ exports.getStats = async (req, res) => {
 
         res.json(stats);
     } catch (error) {
-        res.status(500).json({ message: "Server error" });
+        next(error);
     }
 };

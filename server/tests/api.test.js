@@ -46,6 +46,37 @@ afterAll(async () => {
 });
 
 describe("authentication", () => {
+    test("rejects an invalid signup email with a validation response", async () => {
+        const response = await signup({ email: "not-an-email" });
+
+        expect(response.status).toBe(400);
+        expect(response.body).toEqual({ message: "Enter a valid email address" });
+    });
+
+    test("rejects a short signup password with a validation response", async () => {
+        const response = await signup({ password: "12345" });
+
+        expect(response.status).toBe(400);
+        expect(response.body).toEqual({ message: "Password must be at least 6 characters" });
+    });
+
+    test("rejects missing signup fields with a validation response", async () => {
+        const response = await request(app).post("/api/auth/signup").send({
+            email: "test@example.com",
+            password: "password123"
+        });
+
+        expect(response.status).toBe(400);
+        expect(response.body).toEqual({ message: "Name is required" });
+    });
+
+    test("rejects missing login fields with a validation response", async () => {
+        const response = await request(app).post("/api/auth/login").send({ email: "test@example.com" });
+
+        expect(response.status).toBe(400);
+        expect(response.body).toEqual({ message: "Email and password are required" });
+    });
+
     test("signs up a user and returns a token", async () => {
         const response = await signup();
 
@@ -81,6 +112,101 @@ describe("authentication", () => {
 });
 
 describe("applications", () => {
+    test("rejects an application with missing company or role", async () => {
+        const token = await createUserToken();
+
+        const response = await request(app)
+            .post("/api/applications")
+            .set("Authorization", `Bearer ${token}`)
+            .send({ role: "Engineer" });
+
+        expect(response.status).toBe(400);
+        expect(response.body).toEqual({ message: "Company and role are required" });
+    });
+
+    test("rejects an invalid application status", async () => {
+        const token = await createUserToken();
+
+        const response = await request(app)
+            .post("/api/applications")
+            .set("Authorization", `Bearer ${token}`)
+            .send({ company: "Example Co", role: "Engineer", status: "In Review" });
+
+        expect(response.status).toBe(400);
+        expect(response.body).toEqual({ message: "Invalid status" });
+    });
+
+    test("rejects an invalid next-step date", async () => {
+        const token = await createUserToken();
+
+        const response = await request(app)
+            .post("/api/applications")
+            .set("Authorization", `Bearer ${token}`)
+            .send({ company: "Example Co", role: "Engineer", nextStepDate: "not-a-date" });
+
+        expect(response.status).toBe(400);
+        expect(response.body).toEqual({ message: "Next step date must be a valid date" });
+    });
+
+    test("rejects an invalid application ID", async () => {
+        const token = await createUserToken();
+
+        const response = await request(app)
+            .get("/api/applications/not-an-object-id")
+            .set("Authorization", `Bearer ${token}`);
+
+        expect(response.status).toBe(400);
+        expect(response.body).toEqual({ message: "Invalid id" });
+    });
+
+    test("rejects an invalid status update", async () => {
+        const token = await createUserToken();
+        const created = await request(app)
+            .post("/api/applications")
+            .set("Authorization", `Bearer ${token}`)
+            .send({ company: "Example Co", role: "Engineer" });
+
+        const response = await request(app)
+            .put(`/api/applications/${created.body._id}`)
+            .set("Authorization", `Bearer ${token}`)
+            .send({ status: "In Review" });
+
+        expect(response.status).toBe(400);
+        expect(response.body).toEqual({ message: "Invalid status" });
+    });
+
+    test("rejects a non-PDF, Word, or image upload", async () => {
+        const token = await createUserToken();
+
+        const response = await request(app)
+            .post("/api/documents")
+            .set("Authorization", `Bearer ${token}`)
+            .field("kind", "resume")
+            .attach("file", Buffer.from("not a document"), {
+                filename: "malware.exe",
+                contentType: "application/octet-stream"
+            });
+
+        expect(response.status).toBe(400);
+        expect(response.body).toEqual({ message: "Only PDF, Word and image files are allowed" });
+    });
+
+    test("rejects an upload larger than 5 MB", async () => {
+        const token = await createUserToken();
+
+        const response = await request(app)
+            .post("/api/documents")
+            .set("Authorization", `Bearer ${token}`)
+            .field("kind", "resume")
+            .attach("file", Buffer.alloc(5 * 1024 * 1024 + 1), {
+                filename: "resume.pdf",
+                contentType: "application/pdf"
+            });
+
+        expect(response.status).toBe(400);
+        expect(response.body).toEqual({ message: "File must be 5 MB or smaller" });
+    });
+
     test("creates an application for the authenticated user", async () => {
         const token = await createUserToken();
 
