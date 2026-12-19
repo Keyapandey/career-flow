@@ -12,8 +12,8 @@ const DEFAULTS = {
 };
 
 const CHOICES = {
-    status: ["Applied", "Saved", "Interview"],
-    jobType: ["Internship", "Full-time", "Remote"],
+    status: ["Applied", "Shortlisted", "Interview"],
+    jobType: ["Job", "Internship"],
     weekStart: ["Monday", "Sunday"],
     dateFormat: ["DD/MM/YYYY", "MM/DD/YYYY"],
     reminder: ["1 day before", "1 hour before"]
@@ -24,7 +24,12 @@ exports.getSettings = async (req, res, next) => {
         const user = await User.findById(req.userId);
         if (!user) return res.status(404).json({ message: "User not found" });
 
-        res.json({ ...DEFAULTS, ...(user.settings || {}) });
+        const settings = { ...DEFAULTS, ...(user.settings || {}) };
+        for (const key of ["status", "jobType"]) {
+            if (!CHOICES[key].includes(settings[key])) settings[key] = DEFAULTS[key];
+        }
+
+        res.json(settings);
     } catch (error) {
         next(error);
     }

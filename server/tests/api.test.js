@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const { MongoMemoryServer } = require("mongodb-memory-server");
 const request = require("supertest");
+const User = require("../models/User");
 
 const connectSpy = jest.spyOn(mongoose, "connect");
 const app = require("../server");
@@ -314,4 +315,75 @@ test("CORS does not allow an unconfigured origin", async () => {
 
 test("configures proxy trust from TRUST_PROXY", () => {
     expect(app.get("trust proxy")).toBe(1);
+});
+
+describe("settings API", () => {
+    test("requires a token to read settings", async () => {
+        const response = await request(app).get("/api/settings");
+
+        expect(response.status).toBe(401);
+        expect(response.body).toEqual({ message: "Please log in" });
+    });
+
+    test("returns default settings for a new user", async () => {
+        const token = await createUserToken();
+
+        const response = await request(app)
+            .get("/api/settings")
+            .set("Authorization", `Bearer ${token}`);
+
+        expect(response.status).toBe(200);
+        expect(response.body).toMatchObject({
+            status: "Applied",
+            jobType: "Internship"
+        });
+    });
+
+    test("falls back to defaults for legacy stored values", async () => {
+        const created = await signup();
+        await User.findByIdAndUpdate(created.body.user.id, {
+            settings: { status: "Saved", jobType: "Full-time" }
+        });
+
+        const response = await request(app)
+            .get("/api/settings")
+            .set("Authorization", `Bearer ${created.body.token}`);
+
+        expect(response.status).toBe(200);
+        expect(response.body.status).toBe("Applied");
+        expect(response.body.jobType).toBe("Internship");
+    });
+
+    test("accepts valid status and job type settings", async () => {
+        const token = await createUserToken();
+
+        const response = await request(app)
+            .put("/api/settings")
+            .set("Authorization", `Bearer ${token}`)
+            .send({ status: "Shortlisted", jobType: "Job" });
+
+        expect(response.status).toBe(200);
+        expect(response.body).toMatchObject({
+            status: "Shortlisted",
+            jobType: "Job"
+        });
+    });
+
+    test("rejects invalid status and job type settings with 400", async () => {
+        const token = await createUserToken();
+
+        const invalidStatus = await request(app)
+            .put("/api/settings")
+            .set("Authorization", `Bearer ${token}`)
+            .send({ status: "Saved" });
+        const invalidJobType = await request(app)
+            .put("/api/settings")
+            .set("Authorization", `Bearer ${token}`)
+            .send({ jobType: "Full-time" });
+
+        expect(invalidStatus.status).toBe(400);
+        expect(invalidStatus.body).toEqual({ message: "Invalid value for status" });
+        expect(invalidJobType.status).toBe(400);
+        expect(invalidJobType.body).toEqual({ message: "Invalid value for jobType" });
+    });
 });

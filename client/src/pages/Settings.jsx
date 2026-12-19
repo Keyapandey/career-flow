@@ -4,7 +4,7 @@ import "./Account.css";
 
 const sections = [
     { title: "Notification Settings", fields: [["updates", "Application updates", "checkbox"], ["interviews", "Interview alerts", "checkbox"], ["followups", "Follow-up reminders", "checkbox"]] },
-    { title: "Application Preferences", fields: [["status", "Default status", ["Applied", "Saved", "Interview"]], ["jobType", "Preferred job type", ["Internship", "Full-time", "Remote"]]] },
+    { title: "Application Preferences", fields: [["status", "Default status", ["Applied", "Shortlisted", "Interview"]], ["jobType", "Preferred job type", ["Job", "Internship"]]] },
     { title: "Calendar Preferences", fields: [["weekStart", "Week starts on", ["Monday", "Sunday"]], ["dateFormat", "Date format", ["DD/MM/YYYY", "MM/DD/YYYY"]], ["reminder", "Default reminder", ["1 day before", "1 hour before"]]] }
 ];
 

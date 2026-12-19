@@ -195,6 +195,20 @@ const AddApplication = ({ onAdd, onClose }) => {
     const [form, setForm] = useState({ company: "", role: "", type: "Job", location: "", status: "Applied", notes: "" });
     const [error, setError] = useState("");
     const [saving, setSaving] = useState(false);
+    const [loadingPreferences, setLoadingPreferences] = useState(true);
+
+    useEffect(() => {
+        api("/settings")
+            .then((settings) => {
+                setForm((current) => ({
+                    ...current,
+                    status: statuses.includes(settings.status) ? settings.status : "Applied",
+                    type: ["Job", "Internship"].includes(settings.jobType) ? settings.jobType : "Job"
+                }));
+            })
+            .catch((err) => setError(err.message))
+            .finally(() => setLoadingPreferences(false));
+    }, []);
 
     const change = (field, value) => setForm({ ...form, [field]: value });
 
@@ -257,8 +271,8 @@ const AddApplication = ({ onAdd, onClose }) => {
 
                 {error && <p className="form-error">{error}</p>}
 
-                <button type="submit" className="save-btn" disabled={saving}>
-                    {saving ? "Adding..." : "Add application"}
+                <button type="submit" className="save-btn" disabled={saving || loadingPreferences}>
+                    {loadingPreferences ? "Loading preferences..." : saving ? "Adding..." : "Add application"}
                 </button>
 
             </form>
