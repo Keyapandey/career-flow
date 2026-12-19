@@ -54,7 +54,7 @@ const Topbar = () => {
                         onClick={() => { setShowNotes(!showNotes); setOpen(false); }}
                     >
                         <Bell size={21} />
-                        <span className="notification-dot"></span>
+                        
                     </button>
 
                     {showNotes && (

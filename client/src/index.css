@@ -142,10 +142,16 @@ body {
     align-items: center;
     gap: 12px;
     padding: 12px 16px;
-    background: #F7F8F6;
-    border: 1px solid #EEEEEA;
+    background: #FFFFFF;
+    border: 1px solid #E37434;
     border-radius: 9px;
-    color: #929999;
+    color: #007979;
+    transition: all 0.25s ease;
+}
+
+.search-container:focus-within {
+    border-color: #E37434;
+    box-shadow: 0 0 0 3px rgba(227, 116, 52, 0.12);
 }
 
 .search-container input {
@@ -155,6 +161,11 @@ body {
     width: 100%;
     font-family: inherit;
     font-size: 13px;
+    color: #263238;
+}
+
+.search-container input::placeholder {
+    color: #929999;
 }
 
 .topbar-right {

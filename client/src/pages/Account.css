@@ -232,3 +232,106 @@ html[data-theme="dark"] {
     opacity: 0.6;
     cursor: not-allowed;
 }
+
+.account-page .panel {
+    border: 1px solid #EDE5DD;
+    border-radius: 14px;
+    padding: 22px 26px;
+    gap: 6px;
+    box-shadow: 0 1px 2px rgba(31, 41, 51, 0.04);
+}
+
+/* Small orange marker before each heading */
+.account-page .panel h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 17px;
+}
+
+.account-page .panel h2::before {
+    content: "";
+    width: 4px;
+    height: 18px;
+    border-radius: 4px;
+    background: #E37434;
+}
+
+/* Rows: centred, separated by thin lines */
+.account-page .panel label {
+    align-items: center;
+    padding: 13px 0;
+    border-bottom: 1px solid #F3EEE9;
+}
+
+.account-page .panel label:last-of-type {
+    border-bottom: none;
+}
+
+/* Inputs and dropdowns */
+.account-page .panel input:not([type="checkbox"]),
+.account-page .panel select {
+    background: #FFFFFF;
+    border: 1px solid #E3DAD2;
+}
+
+.account-page .panel input:not([type="checkbox"]):focus,
+.account-page .panel select:focus {
+    outline: none;
+    border-color: #E37434;
+    box-shadow: 0 0 0 3px rgba(227, 116, 52, 0.14);
+}
+
+/* Checkboxes become toggle switches */
+.account-page input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    flex-shrink: 0;
+    width: 40px;
+    height: 22px;
+    margin: 0;
+    border: none;
+    border-radius: 999px;
+    background: #D6DCDA;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.account-page input[type="checkbox"]::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    transition: transform 0.2s;
+}
+
+.account-page input[type="checkbox"]:checked {
+    background: #E37434;
+}
+
+.account-page input[type="checkbox"]:checked::after {
+    transform: translateX(18px);
+}
+
+/* Save settings: centred under the cards */
+.account-page .save-btn {
+    align-self: center;
+    min-width: 200px;
+    margin: 8px 0 24px;
+    padding: 11px 28px;
+    font-weight: 600;
+}
+
+.account-page .save-btn + .note,
+.account-page .save-btn ~ .note,
+.account-page .save-btn ~ .form-error {
+    align-self: center;
+    text-align: center;
+}
